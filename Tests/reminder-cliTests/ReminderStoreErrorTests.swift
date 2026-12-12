@@ -2,6 +2,16 @@ import XCTest
 @testable import reminder_cli
 
 final class ReminderStoreErrorTests: XCTestCase {
+    func testRejectsEmptyReminderPrefixes() {
+        for identifier in ["", "-", "---"] {
+            XCTAssertThrowsError(try ReminderStore.normalizedPrefix(identifier))
+        }
+    }
+
+    func testPreservesNonemptyReminderPrefixes() throws {
+        XCTAssertEqual(try ReminderStore.normalizedPrefix("ab-c"), "ABC")
+    }
+
     func testAmbiguousIdentifierListsEachMatchWithShortAndFullID() {
         let error = ReminderStoreError.ambiguousIdentifier("ABC", [
             .init(id: "ABCDEF12-0000-0000-0000-000000000001", title: "Buy milk"),

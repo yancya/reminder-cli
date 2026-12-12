@@ -8,6 +8,7 @@ enum ReminderStoreError: LocalizedError {
     }
 
     case accessDenied
+    case emptyIdentifier
     case reminderNotFound(String)
     case ambiguousIdentifier(String, [Match])
     case listNotFound(String)
@@ -24,6 +25,8 @@ enum ReminderStoreError: LocalizedError {
         switch self {
         case .accessDenied:
             return "Access to Reminders was denied. Please grant permission in System Settings."
+        case .emptyIdentifier:
+            return "Reminder ID must contain at least one non-hyphen character."
         case .reminderNotFound(let identifier):
             return "Reminder not found: \(identifier)"
         case .ambiguousIdentifier(let identifier, let matches):
@@ -499,15 +502,21 @@ class ReminderStore {
         return calendars.first { $0.title.lowercased() == name.lowercased() }
     }
 
+    static func normalizedPrefix(_ identifier: String) throws -> String {
+        let prefix = identifier.uppercased().replacingOccurrences(of: "-", with: "")
+        guard !prefix.isEmpty else { throw ReminderStoreError.emptyIdentifier }
+        return prefix
+    }
+
     private func findReminder(identifier: String) async throws -> EKReminder {
+        let normalizedIdentifier = try Self.normalizedPrefix(identifier)
+
         // Try to find by exact calendar item identifier first
         if let reminder = eventStore.calendarItem(withIdentifier: identifier) as? EKReminder {
             return reminder
         }
 
         // Try prefix matching (short ID support, like git commit hashes)
-        let normalizedIdentifier = identifier.uppercased().replacingOccurrences(of: "-", with: "")
-
         let calendars = eventStore.calendars(for: .reminder)
         let predicate = eventStore.predicateForReminders(in: calendars)
         let reminders = try await fetchReminders(matching: predicate)
