@@ -69,7 +69,7 @@ Some Reminders.app features (Flags, Tags, Sections, Attachments, etc.) are NOT a
 ## Dependencies and CI
 
 - Dependency and GitHub Actions bumps are handled by Dependabot (`.github/dependabot.yml`, weekly). Don't mix bumps into toolchain-maintenance commits; they were verified to be independent (e.g. Swift 6.4 Sendable fixes don't need dependency updates).
-- CI's `xcode-version` is limited by what GitHub-hosted runners ship (`macos-latest` = macos-26-arm64, up to Xcode 26.6 as of 2026-11-22), even if local development uses a newer Xcode. A weekly T3 scheduled task watches for Xcode 27 on the runners and opens a draft PR when it lands.
+- CI runs on the `xcode-27` runner label (macOS 27 arm64 image, Xcode 27.x; GA per actions/runner-images#15397, 2026-11-23) with `xcode-version: '27'`. `macos-latest` still points to macos-26-arm64, which only ships Xcode 26.x, so don't switch back to it until it moves to macOS 27.
 - Only Apple Silicon (arm64) is supported; release binaries are arm64-only. The minimum OS is set by `platforms: [.macOS(.v13)]` in `Package.swift`, not by the Xcode version.
 
 ## Installation
