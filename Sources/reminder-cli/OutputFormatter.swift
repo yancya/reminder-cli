@@ -412,6 +412,8 @@ struct OutputFormatter {
 
     private func outputYAML<T: Encodable>(data: T) throws {
         let encoder = YAMLEncoder()
+        // Yams escapes every non-ASCII character by default ("\u725B\u4E73").
+        encoder.options.allowUnicode = true
         let yamlString = try encoder.encode(data)
         print(yamlString)
     }

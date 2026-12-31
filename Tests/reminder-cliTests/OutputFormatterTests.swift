@@ -1,5 +1,6 @@
 @preconcurrency import EventKit
 import XCTest
+import Yams
 @testable import reminder_cli
 
 final class OutputFormatterTests: XCTestCase {
@@ -113,6 +114,35 @@ final class OutputFormatterTests: XCTestCase {
         }
         XCTAssertTrue(output.contains("- id: A"))
         XCTAssertTrue(output.contains("- id: B"))
+    }
+
+    func testYAMLOutputKeepsJapaneseReadable() throws {
+        let formatter = OutputFormatter(format: .yaml)
+        let output = try captureStdout {
+            try formatter.output(reminder: makeReminder(title: "牛乳を買う", list: "買い物"))
+        }
+        XCTAssertTrue(output.contains("title: 牛乳を買う"), output)
+        XCTAssertTrue(output.contains("list: 買い物"), output)
+        XCTAssertFalse(output.contains("\\u"), output)
+    }
+
+    func testYAMLOutputRoundTripsNonASCIIText() throws {
+        let formatter = OutputFormatter(format: .yaml)
+        let titles = [
+            "牛乳を買う",
+            "重要: 「会議」 #3",
+            "- 先頭がハイフン",
+            "買い物🛒リスト",
+            "𠮷野家 café",
+            "C:\\u725B \"引用\"",
+        ]
+        let notes = "一行目\n二行目: メモ\n\n最終行"
+        let output = try captureStdout {
+            try formatter.output(reminders: titles.map { makeReminder(title: $0, notes: notes) })
+        }
+        let decoded = try YAMLDecoder().decode([ReminderOutput].self, from: output)
+        XCTAssertEqual(decoded.map(\.title), titles)
+        XCTAssertEqual(decoded.map(\.notes), titles.map { _ in notes })
     }
 
     // MARK: - text (single reminder)
