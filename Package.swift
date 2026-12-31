@@ -24,7 +24,10 @@ let package = Package(
         ),
         .testTarget(
             name: "reminder-cliTests",
-            dependencies: ["reminder-cli"]
+            dependencies: [
+                "reminder-cli",
+                .product(name: "Yams", package: "Yams")
+            ]
         ),
     ]
 )
